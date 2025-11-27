@@ -1,0 +1,79 @@
+# Model configuration
+model:
+  name: "gpt2"  # or "gpt2-medium", "gpt2-large", "gpt2-xl"
+  vocab_size: 50257
+  max_position_embeddings: 1024
+  hidden_size: 768
+  num_hidden_layers: 12
+  num_attention_heads: 12
+  intermediate_size: 3072
+  hidden_dropout_prob: 0.1
+  attention_probs_dropout_prob: 0.1
+  layer_norm_epsilon: 1e-5
+
+# LoRA configuration
+lora:
+  enabled: true
+  rank: 8  # Rank of low-rank matrices
+  alpha: 16  # Scaling factor (alpha/rank)
+  dropout: 0.1
+  # Which modules to apply LoRA to
+  target_modules:
+    - "c_attn"  # Query, Key, Value projections in attention
+    - "c_proj"  # Output projection in attention
+    - "c_fc"    # First linear layer in MLP
+    - "c_proj_mlp"  # Second linear layer in MLP (if separate)
+  bias: "none"  # Options: "none", "all", "lora_only"
+  merge_weights: false  # Whether to merge LoRA weights into base model
+
+# Training configuration
+training:
+  output_dir: "./checkpoints"
+  num_train_epochs: 3
+  per_device_train_batch_size: 8
+  per_device_eval_batch_size: 8
+  gradient_accumulation_steps: 4
+  learning_rate: 5e-4
+  weight_decay: 0.01
+  warmup_steps: 500
+  max_grad_norm: 1.0
+  logging_steps: 10
+  save_steps: 500
+  eval_steps: 500
+  save_total_limit: 3
+  fp16: false  # Use mixed precision training
+  dataloader_num_workers: 4
+  seed: 42
+
+# Data configuration
+data:
+  train_file: null  # Path to training data
+  val_file: null    # Path to validation data
+  test_file: null   # Path to test data
+  source_lang: "en"
+  target_lang: "de"
+  max_source_length: 128
+  max_target_length: 128
+  preprocessing_num_workers: 4
+
+# Optimizer configuration
+optimizer:
+  type: "adamw"
+  betas: [0.9, 0.999]
+  eps: 1e-8
+
+# Scheduler configuration
+scheduler:
+  type: "linear"  # Options: "linear", "cosine", "constant"
+  num_warmup_steps: 500
+
+# Generation configuration (for inference)
+generation:
+  max_length: 128
+  num_beams: 4
+  temperature: 1.0
+  top_k: 50
+  top_p: 0.95
+  repetition_penalty: 1.0
+  length_penalty: 1.0
+  early_stopping: true
