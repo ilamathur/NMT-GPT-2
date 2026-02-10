@@ -1,10 +1,14 @@
-# GPT-2 PEFT Fine-Tuning Approaches
+# NMT-GPT-2 PEFT Fine-Tuning
 
 A comprehensive implementation demonstrating **Parameter-Efficient Fine-Tuning (PEFT)** methods for GPT-2. This repository focuses on modern techniques that enable fine-tuning large language models with minimal computational resources.
 
-## 🎯 Supported PEFT Methods
+**Project**: `nmt-gpt2-peft` v0.1.0
 
-This implementation focuses on **PEFT approaches only**, as per the project requirements:
+> **Note**: This implementation focuses exclusively on PEFT approaches (LoRA and Prompt Tuning), making it suitable for exploration on limited hardware.
+
+---
+
+## 🎯 Supported PEFT Methods
 
 ### 1. LoRA (Low-Rank Adaptation)
 - **What it does**: Adds trainable low-rank decomposition matrices to specific layers
@@ -20,9 +24,10 @@ This implementation focuses on **PEFT approaches only**, as per the project requ
 - **Pros**: Extremely parameter-light, no model weight changes
 - **Script**: `src/finetune/prompt_tuning.py`
 
+---
+
 ## 📋 Table of Contents
 
-- [Prerequisites](#prerequisites)
 - [Installation](#installation)
 - [Quick Start](#quick-start)
 - [Usage](#usage)
@@ -30,36 +35,59 @@ This implementation focuses on **PEFT approaches only**, as per the project requ
 - [Dataset Formats](#dataset-formats)
 - [Examples](#examples)
 - [Testing](#testing)
+- [Repo Structure](#repo-structure)
+- [Monitoring Training](#monitoring-training)
 - [Troubleshooting](#troubleshooting)
+- [For More Details](#for-more-details)
 
-## 🚀 Prerequisites
-
-- Python 3.9+
-- CUDA-capable GPU (recommended) or CPU (for testing only)
-- 8GB+ GPU memory for GPT-2 medium, 4GB for GPT-2 small
+---
 
 ## 📦 Installation
 
+### Prerequisites
+- Python 3.9+
+- CUDA-capable GPU (recommended) or CPU (for testing only)
+- 8GB+ GPU memory for GPT-2 medium, 4GB+ for GPT-2 small
+
+### Install Dependencies
+
 ```bash
 # Clone the repository
-cd /home/user/workspace/NMT-GPT-2
+git clone <repository-url>
+cd NMT-GPT-2
 
 # Create a virtual environment (recommended)
 python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 
-# Install dependencies
+# Install core dependencies
 pip install -r requirements.txt
+
+# Optional: Install pytest for running tests
+pip install pytest
 ```
 
-## 🏃 Quick Start
+**Core Dependencies**:
+- `torch>=2.0.0` - PyTorch ML framework
+- `transformers>=4.35.0` - Hugging Face models/tokenizers
+- `datasets>=2.14.0` - Hugging Face datasets
+- `accelerate>=0.24.0` - Distributed training
+- `peft>=0.6.0` - Parameter-efficient fine-tuning
+
+**Optional** (included in requirements.txt):
+- `wandb>=0.15.0` - Experiment tracking
+- `tensorboard>=2.14.0` - Training visualization
+
+---
+
+## 🚀 Quick Start
 
 ### Option 1: Run with Synthetic Data (Fastest)
 
 Perfect for testing the pipeline without downloading real datasets:
 
 ```bash
-# LoRA with synthetic data
+# LoRA with synthetic data (quick test)
 bash scripts/run_lora.sh --synthetic --max_samples 50
 
 # Prompt tuning with synthetic data
@@ -79,12 +107,14 @@ bash scripts/run_prompt_tuning.sh --max_samples 1000
 ### Option 3: Use Python Directly
 
 ```bash
-# LoRA fine-tuning
+# LoRA fine-tuning with config file
 python -m src.finetune.peft_lora --config configs/lora_gpt2_small.yaml
 
-# Prompt tuning
+# Prompt tuning with config file
 python -m src.finetune.prompt_tuning --config configs/prompt_tuning_gpt2_small.yaml
 ```
+
+---
 
 ## 💻 Usage
 
@@ -92,15 +122,17 @@ python -m src.finetune.prompt_tuning --config configs/prompt_tuning_gpt2_small.y
 
 Shell scripts provide easy entrypoints with sensible defaults:
 
+**LoRA Fine-Tuning**:
 ```bash
-# LoRA fine-tuning
 bash scripts/run_lora.sh \
     --model gpt2 \
     --output_dir ./output/my_lora_run \
     --max_samples 500 \
     --synthetic  # Use synthetic data for quick testing
+```
 
-# Prompt tuning
+**Prompt Tuning**:
+```bash
 bash scripts/run_prompt_tuning.sh \
     --model gpt2 \
     --num_virtual_tokens 20 \
@@ -108,13 +140,18 @@ bash scripts/run_prompt_tuning.sh \
     --synthetic
 ```
 
-### Method 2: Python Module
+**Script Options**:
+- `--model MODEL_NAME` - GPT-2 variant (gpt2, gpt2-medium, gpt2-large)
+- `--output_dir DIR` - Output directory for checkpoints
+- `--max_samples NUM` - Limit dataset size for testing
+- `--synthetic` - Use synthetic data instead of real dataset
+- `--num_virtual_tokens N` - Soft prompt length (prompt tuning only)
+- `--help` - Show all available options
+
+### Method 2: Python Module with Command-Line Override
 
 ```bash
-# With config file
-python -m src.finetune.peft_lora --config configs/lora_gpt2_small.yaml
-
-# With command-line overrides
+# LoRA fine-tuning
 python -m src.finetune.peft_lora \
     --model_name_or_path gpt2 \
     --dataset_name wikitext \
@@ -124,11 +161,19 @@ python -m src.finetune.peft_lora \
     --lora_r 8 \
     --lora_alpha 16 \
     --output_dir ./output/lora_experiment
+
+# Prompt tuning
+python -m src.finetune.prompt_tuning \
+    --model_name_or_path gpt2 \
+    --num_virtual_tokens 20 \
+    --num_train_epochs 10 \
+    --learning_rate 0.001 \
+    --output_dir ./output/prompt_experiment
 ```
 
 ### Method 3: Using YAML Config Files
 
-Create a custom config file based on the templates in `configs/`:
+Create a custom config file based on templates in `configs/`:
 
 ```yaml
 # configs/my_experiment.yaml
@@ -158,10 +203,11 @@ lora:
 ```
 
 Then run:
-
 ```bash
 python -m src.finetune.peft_lora --config configs/my_experiment.yaml
 ```
+
+---
 
 ## ⚙️ Configuration
 
@@ -190,6 +236,8 @@ python -m src.finetune.peft_lora --config configs/my_experiment.yaml
 | `prompt_tuning_init` | Initialization method | `text` | `text` or `random` |
 | `prompt_tuning_init_text` | Text for initialization | Task-specific | Any relevant text |
 
+---
+
 ## 📁 Dataset Formats
 
 ### Format 1: Causal Language Modeling
@@ -206,9 +254,13 @@ For standard text continuation (e.g., continued pretraining):
 Or load directly from Hugging Face:
 
 ```bash
-# Examples
-python -m src.finetune.peft_lora --dataset_name wikitext --dataset_format hf
-python -m src.finetune.peft_lora --dataset_name allenai/c4 --dataset_format hf
+python -m src.finetune.peft_lora \
+    --dataset_name wikitext \
+    --dataset_format hf
+
+python -m src.finetune.peft_lora \
+    --dataset_name allenai/c4 \
+    --dataset_format hf
 ```
 
 ### Format 2: Instruction/Data (SFT)
@@ -232,13 +284,14 @@ Or alternative field names:
 ```
 
 Use with `--mode instruction`:
-
 ```bash
 python -m src.finetune.peft_lora \
     --dataset_name path/to/data.json \
     --dataset_format json \
     --mode instruction
 ```
+
+---
 
 ## 🎠 Examples
 
@@ -291,12 +344,49 @@ python -m src.finetune.peft_lora \
     --output_dir ./output/lora_gpt2_medium
 ```
 
-## 🧪 Testing
+### Example 5: Compare PEFT Methods
 
-Run the smoke test suite to verify the installation:
+Run the comparison script to see parameter efficiency:
+```bash
+python examples/quick_experiment.py
+```
+
+This will compare base model, LoRA, and Prompt Tuning on a tiny synthetic dataset.
+
+### Example 6: Generate Text with Fine-Tuned Model
 
 ```bash
-# Run all tests
+# Generate with base model
+python examples/inference.py \
+    --model_type base \
+    --prompt "Once upon a time"
+
+# Generate with LoRA adapter (after training)
+python examples/inference.py \
+    --model_type lora \
+    --base_model gpt2 \
+    --adapter_path ./output/lora_gpt2_small/checkpoint-500 \
+    --prompt "The future of AI is"
+
+# Generate with prompt tuning adapter (after training)
+python examples/inference.py \
+    --model_type prompt_tuning \
+    --base_model gpt2 \
+    --adapter_path ./output/prompt_tuning_gpt2_small/checkpoint-1000 \
+    --prompt "Once upon a time
+```
+
+---
+
+## 🧪 Testing
+
+### Run Smoke Tests
+
+```bash
+# Using the shell script wrapper
+bash scripts/run_smoke_test.sh
+
+# Or run pytest directly (requires pytest installation)
 python -m pytest tests/test_smoke_train.py -v
 
 # Run specific test
@@ -306,14 +396,71 @@ python -m pytest tests/test_smoke_train.py::TestLoRAApplication::test_lora_appli
 python -m pytest tests/test_smoke_train.py --cov=src --cov-report=html
 ```
 
-The smoke tests verify:
+**Note**: `pytest` is not included in `requirements.txt`. Install it with `pip install pytest` if you want to run tests.
+
+### What the Smoke Tests Verify
 - ✅ Dataset loading and tokenization
 - ✅ Data collator functionality
 - ✅ LoRA configuration and application
 - ✅ Prompt tuning configuration and application
 - ✅ Minimal training loops (2 steps)
 
-## 📊 Output Structure
+---
+
+## 📊 Repo Structure
+
+```
+NMT-GPT-2/
+├── configs/                              # YAML configuration files
+│   ├── lora_gpt2_small.yaml            # LoRA config for GPT-2 small
+│   └── prompt_tuning_gpt2_small.yaml   # Prompt tuning config for GPT-2 small
+├── examples/                             # Example scripts and data
+│   ├── inference.py                    # Generate text with fine-tuned models
+│   ├── quick_experiment.py             # Compare PEFT methods side-by-side
+│   ├── sample_data.json                # Instruction dataset example
+│   └── sample_data_causal.json         # Causal LM dataset example
+├── scripts/                              # Run scripts
+│   ├── run_lora.sh                    # LoRA training entrypoint
+│   ├── run_prompt_tuning.sh           # Prompt tuning entrypoint
+│   └── run_smoke_test.sh              # Run validation tests
+├── src/
+│   ├── data/
+│   │   ├── build_dataset.py           # Dataset loading and preprocessing
+│   │   └── collators.py               # Data collators for different modes
+│   ├── finetune/
+│   │   ├── peft_lora.py               # LoRA fine-tuning script
+│   │   └── prompt_tuning.py           # Prompt tuning script
+│   └── utils/
+│       ├── config.py                  # Configuration management
+│       └── logging.py                 # Logging utilities
+├── tests/
+│   └── test_smoke_train.py            # Validation tests
+├── IMPLEMENTATION_SUMMARY.md            # Detailed implementation notes
+├── README.md                            # This file
+├── pyproject.toml                       # Project config + linting settings
+└── requirements.txt                     # Python dependencies
+```
+
+---
+
+## 🔍 Monitoring Training
+
+### TensorBoard
+
+```bash
+# View training logs (after running a job)
+tensorboard --logdir output/lora_gpt2_small/runs
+```
+
+### Log Files
+
+Training logs are saved to `{output_dir}/training.log` with detailed information:
+- System configuration
+- Model parameters
+- Training progress
+- Loss values
+
+### Output Structure
 
 After training, you'll find:
 
@@ -339,69 +486,9 @@ output/
         └── adapter_config.json
 ```
 
-## 🔍 Monitoring Training
+---
 
-### TensorBoard
-
-```bash
-# View training logs
-tensorboard --logdir output/lora_gpt2_small/runs
-```
-
-### Log Files
-
-Training logs are saved to `{output_dir}/training.log` with detailed information:
-- System configuration
-- Model parameters
-- Training progress
-- Loss values
-
-## 📝 Advanced Usage
-
-### Custom Dataset Module
-
-```python
-from src.data.build_dataset import DatasetConfig, load_raw_dataset
-from transformers import AutoTokenizer
-
-# Load your custom dataset
-config = DatasetConfig(
-    dataset_name="path/to/your/data.json",
-    dataset_format="json",
-    max_samples=None
-)
-dataset = load_raw_dataset(config)
-
-# Tokenize
-tokenizer = AutoTokenizer.from_pretrained("gpt2")
-tokenizer.pad_token = tokenizer.eos_token
-
-# Use with PEFT
-# ... (see scripts for full examples)
-```
-
-### Loading Fine-Tuned Models for Inference
-
-```python
-import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from peft import PeftModel
-
-# Load base model
-base_model = AutoModelForCausalLM.from_pretrained("gpt2")
-tokenizer = AutoTokenizer.from_pretrained("gpt2")
-tokenizer.pad_token = tokenizer.eos_token
-
-# Load LoRA adapter (if using LoRA)
-model = PeftModel.from_pretrained(base_model, "output/lora_gpt2_small/lora_adapter")
-
-# Generate text
-inputs = tokenizer("Once upon a time", return_tensors="pt")
-outputs = model.generate(**inputs, max_length=100, do_sample=True)
-print(tokenizer.decode(outputs[0], skip_special_tokens=True))
-```
-
-## 📚 Comparison of PEFT Methods
+## 📚 Parameter Efficiency Comparison
 
 | Method | Parameters Trained | Memory | Speed | Best For |
 |--------|-------------------|--------|-------|----------|
@@ -411,6 +498,8 @@ print(tokenizer.decode(outputs[0], skip_special_tokens=True))
 | Prompt Tuning (100 tokens) | ~0.25% | Very Low | Fast | Rich task prompts |
 
 **Recommendation**: Start with LoRA (r=8) for most tasks. Use prompt tuning for very few-shot scenarios or when you need many task-specific prompts.
+
+---
 
 ## 🔧 Troubleshooting
 
@@ -444,38 +533,54 @@ print(tokenizer.decode(outputs[0], skip_special_tokens=True))
 --num_train_epochs 1
 ```
 
-### Import Errors
-
-```bash
-# Ensure you're in the project root
-cd /home/user/workspace/NMT-GPT-2
-
-# Reinstall dependencies
-pip install -r requirements.txt --upgrade
-```
-
-### CUDA Errors
+### CPU-Only Training
 
 ```bash
 # Check CUDA availability
 python -c "import torch; print(torch.cuda.is_available())"
 
-# Run on CPU (not recommended for real training)
-# This will be very slow but works for testing
+# Run on CPU (not recommended for real training - very slow)
 CUDA_VISIBLE_DEVICES="" python -m src.finetune.peft_lora --synthetic --max_samples 10
 ```
 
-## 📖 Resources
+### Import Errors
 
+```bash
+# Ensure you're in the project root
+cd NMT-GPT-2
+
+# Reinstall dependencies
+pip install -r requirements.txt --upgrade
+
+# If running as module from different directory, add to PYTHONPATH
+export PYTHONPATH="${PYTHONPATH}:/path nobody/workspace/NMT-GPT-2"
+```
+
+### Tokenizer Pad Token Note
+
+GPT-2 does not have a padding token by default. The scripts automatically set:
+```python
+tokenizer.pad_token = tokenizer.eos_token
+```
+
+If you encounter tokenization issues, ensure this is set in your custom code.
+
+---
+
+## 🔗 For More Details
+
+- **[IMPLEMENTATION_SUMMARY.md](IMPLEMENTATION_SUMMARY.md)** - Detailed implementation notes, design decisions, and parameter efficiency tables
 - [PEFT Library Documentation](https://huggingface.co/docs/peft)
 - [LoRA Paper](https://arxiv.org/abs/2106.09685)
 - [Prompt Tuning Paper](https://arxiv.org/abs/2104.08691)
 - [Hugging Face Transformers](https://huggingface.co/docs/transformers)
 
-## 🤝 Contributing
-
-This is a demonstration repository for exploring PEFT methods. Feel free to experiment and adapt the code for your needs!
+---
 
 ## 📄 License
 
 This code is provided for educational and research purposes.
+
+---
+
+**Happy fine-tuning! 🚀**
