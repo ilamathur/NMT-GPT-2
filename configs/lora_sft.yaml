@@ -1,0 +1,109 @@
+# LoRA Fine-Tuning Configuration for NMT-GPT-2
+
+model:
+  base_model_name_or_path: "gpt2"
+  trust_remote_code: false
+  use_fast_tokenizer: true
+
+data:
+  # Hugging Face dataset name (e.g., "wmt14", "opus_books", or local path)
+  dataset_name: "opus_books"  # Example: use "opus_books" for a small dataset
+  dataset_config: "en-fr"     # Language pair config
+  # For local files, use:
+  # local_data_path: null
+  # source_column: "source"
+  # target_column: "target"
+  train_split: "train"
+  validation_split: "validation"  # Set to null if not available
+  test_split: "test"
+  
+  # Text processing
+  source_lang: "en"
+  target_lang: "fr"
+  max_length: 128
+  prompt_template: "Translate {target_lang}:\n{source}\n"
+  
+  # Preprocessing
+  preprocessing_num_workers: 4
+  shuffle_dataset: true
+  max_train_samples: null  # Set to a number to limit training samples for debugging
+
+lora:
+  # LoRA parameters - "Spreading Factor" is controlled by 'r'
+  r: 4  # Spreading Factor (LoRA rank)
+  lora_alpha: 32
+  lora_dropout: 0.05
+  bias: "none"  # Options: "none", "all", "lora_only"
+  task_type: "CAUSAL_LM"
+  
+  # Target modules for GPT-2 (attention projections)
+  target_modules: ["c_attn", "c_proj"]
+  # For other architectures, use: ["q_proj", "v_proj", "k_proj", "o_proj"]
+  
+  # Additional PEFT options
+  inference_mode: false
+  modules_to_save: []  # Set to ["embed_tokens", "lm_head"] to train embeddings too
+
+training:
+  output_dir: "./output/lora_nmt"
+  overwrite_output_dir: true
+  
+  # Training parameters
+  num_train_epochs: 3
+  max_steps: -1  # Set to positive number to override epochs
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 8
+  gradient_accumulation_steps: 2
+  
+  # Optimizer settings
+  learning_rate: 5.0e-4
+  weight_decay: 0.01
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.03
+  max_grad_norm: 1.0
+  
+  # Precision (set based on your GPU)
+  fp16: false
+  bf16: false
+  
+  # Memory optimization
+  gradient_checkpointing: false
+  optim: "adamw_torch"
+  
+  # Logging and evaluation
+  logging_dir: "./output/lora_nmt/logs"
+  logging_steps: 10
+  evaluation_strategy: "steps"
+  eval_steps: 500
+  save_strategy: "steps"
+  save_steps: 500
+  save_total_limit: 3
+  
+  # Validation
+  do_eval: true
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_loss"
+  greater_is_better: false
+  
+  # Evaluation metrics
+  compute_metrics: true
+  metrics: ["bleu"]
+  
+  # Other settings
+  seed: 42
+  dataloader_num_workers: 4
+  label_names: ["labels"]
+  remove_unused_columns: false
+  
+  # Resume training
+  resume_from_checkpoint: null
+
+inference:
+  max_new_tokens: 100
+  temperature: 0.7
+  top_p: 0.9
+  top_k: 50
+  do_sample: true
+  num_beams: 1
+  repetition_penalty: 1.0
+  length_penalty: 1.0
