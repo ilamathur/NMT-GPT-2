@@ -1,0 +1,12 @@
+[
+    {"prompt": "What is the capital of France?", "response": "The capital of France is Paris."},
+    {"prompt": "Explain machine learning.", "response": "Machine learning is a field of artificial intelligence that enables computers to learn and improve from experience without being explicitly programmed."},
+    {"prompt": "Write a haiku.", "response": "Autumn leaves fall down,\nRed and gold on the ground,\nWinter coming soon."},
+    {"prompt": "What is photosynthesis?", "response": "Photosynthesis is the process by which plants convert sunlight, water, and carbon dioxide into glucose and oxygen."},
+    {"prompt": "Who wrote 'Romeo and Juliet'?", "response": "William Shakespeare wrote 'Romeo and Juliet'."},
+    {"prompt": "What is the boiling point of water?", "response": "The boiling point of water at sea level is 100 degrees Celsius or 212 degrees Fahrenheit."},
+    {"prompt": "Describe a sunset.", "response": "A sunset is a beautiful natural phenomenon where the sun appears to sink below the horizon, painting the sky with vibrant colors of orange, pink, purple, and red."},
+    {"prompt": "What is a black hole?", "response": "A black hole is a region of spacetime where gravity is so strong that nothing, not even light, can escape from it."},
+    {"prompt": "List the primary colors.", "response": "The primary colors are red, blue, and yellow in traditional color theory, or red, green, and blue in additive color systems."},
+    {"prompt": "How do you make tea?", "response": "To make tea, boil water, place a tea bag or loose tea leaves in a cup, pour the hot water over the tea, and let it steep for 3-5 minutes before removing the tea and enjoying."}
+]

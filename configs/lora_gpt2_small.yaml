@@ -1,0 +1,51 @@
+# LoRA fine-tuning configuration for GPT-2 Small
+
+model:
+  model_name_or_path: "gpt2"
+  use_fast_tokenizer: true
+
+data:
+  dataset_name: "wikitext"
+  dataset_format: "hf"
+  mode: "causal_lm"  # Options: 'causal_lm' or 'instruction'
+  text_field: "text"
+  prompt_field: "prompt"
+  response_field: "response"
+  max_length: 512
+  max_samples: null  # Set to a number to limit dataset size for testing
+  use_synthetic: false  # Set to true to use synthetic data for quick testing
+  synthetic_mode: "causal_lm"
+
+training:
+  output_dir: "./output/lora_gpt2_small"
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 1
+  learning_rate: 0.0005  # LoRA can use higher learning rates
+  weight_decay: 0.01
+  warmup_ratio: 0.03
+  max_grad_norm: 1.0
+  lr_scheduler_type: "cosine"
+  fp16: false
+  bf16: true
+  logging_steps: 10
+  save_steps: 250
+  eval_steps: 250
+  seed: 42
+
+lora:
+  use_lora: true
+  r: 8  # LoRA rank - higher = more parameters but more capacity
+  lora_alpha: 16  # LoRA alpha - typically 2x rank
+  lora_dropout: 0.05
+  target_modules:
+    - "c_attn"  # Combined qkv projection
+    - "c_proj"  # Output projection
+  lora_bias: "none"
+  merge_weights: false  # Set to true to merge LoRA weights into base model after training
+
+prompt_tuning:
+  use_prompt_tuning: false  # Disabled for LoRA training
+  num_virtual_tokens: 20
+  prompt_tuning_init: "text"
+  prompt_tuning_init_text: "Classify if the sentiment is positive or negative."
