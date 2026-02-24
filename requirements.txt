@@ -1,0 +1,23 @@
+# Core dependencies
+torch>=2.0.0
+transformers>=4.36.0
+peft>=0.7.0
+datasets>=2.15.0
+accelerate>=0.26.0
+evaluate>=0.4.1
+
+# Optional dependencies
+# bitsandbytes>=0.41.0  # For QLoRA and 4/8-bit quantization
+
+# Logging
+wandb>=0.16.0
+tensorboard>=2.15.0
+
+# Configuration
+pyyaml>=6.0
+omegaconf>=2.3.0
+
+# Utilities
+tqdm>=4.66.0
+numpy>=1.24.0
+scipy>=1.11.0
