@@ -1,0 +1,276 @@
+/* Y2K Digital Cyberpunk Styling */
+
+/* Reset & Base */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a0015;
+  font-family: 'Courier New', monospace;
+}
+
+/* Canvas Background */
+#fx {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+/* CRT Vignette Overlay */
+.crt-vignette {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 0%,
+    transparent 60%,
+    rgba(0, 0, 0, 0.4) 100%
+  );
+}
+
+/* Scanlines Overlay */
+.scanlines {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.15) 0px,
+    rgba(0, 0, 0, 0.15) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  opacity: 0.6;
+}
+
+/* Hero Container */
+.hero {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  perspective: 1000px;
+}
+
+.hero-content {
+  text-align: center;
+  transform-style: preserve-3d;
+  transition: transform 0.3s ease-out;
+}
+
+/* Main Title - Chrome Text Effect */
+.title {
+  position: relative;
+  font-size: clamp(64px, 15vw, 160px);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: transparent;
+  background: linear-gradient(
+    135deg,
+    #00ffff 0%,
+    #ff00ff 25%,
+      #ffff00 50%,
+    #00ffff 75%,
+    #ff00ff 100%
+  );
+  background-size: 400% 400%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: gradient-shift 8s ease infinite;
+  text-transform: uppercase;
+  user-select: none;
+  filter: drop-shadow(0 0 20px rgba(0, 255, 255, 0.8))
+          drop-shadow(0 0 40px rgba(255, 0, 255, 0.6))
+          drop-shadow(0 0 60px rgba(0, 255, 255, 0.4));
+}
+
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Glitch Effect */
+.title > .glitch {
+  position: relative;
+  display: block;
+}
+
+.title > .glitch-triplet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  background: linear-gradient(
+    135deg,
+    #ff00ff 0%,
+    #00ffff 50%,
+    #ffff00 100%
+  );
+  background-size: 400% 400%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: gradient-shift 8s ease infinite;
+}
+
+.title > .glitch-triplet:nth-child(1) {
+  animation: glitch-cyan 0.3s infinite;
+  clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+}
+
+.title > .glitch-triplet:nth-child(2) {
+  animation: glitch-magenta 0.3s infinite;
+  clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+}
+
+@keyframes glitch-cyan {
+  0%, 90%, 100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  92% {
+    opacity: 1;
+    transform: translateX(-5px);
+    color: #00ffff;
+  }
+  94% {
+    opacity: 1;
+    transform: translateX(5px);
+    color: #00ffff;
+  }
+}
+
+@keyframes glitch-magenta {
+  0%, 90%, 100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  92% {
+    opacity: 1;
+    transform: translateX(5px);
+    color: #ff00ff;
+  }
+  94% {
+    opacity: 1;
+    transform: translateX(-5px);
+    color: #ff00ff;
+  }
+}
+
+/* Glint Sweep Effect */
+.title::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 100%
+  );
+  animation: glint-sweep 4s ease-in-out infinite;
+}
+
+@keyframes glint-sweep {
+  0%, 80%, 100% {
+    left: -150%;
+  }
+  85%, 95% {
+    left: 150%;
+  }
+}
+
+/* Subtitle */
+.subtitle {
+  margin-top: 1rem;
+  font-size: clamp(14px, 3vw, 24px);
+  letter-spacing: 0.5em;
+  color: #ff00ff;
+  text-transform: uppercase;
+  text-shadow: 0 0 20px rgba(255, 0, 255, 0.8),
+               0 0 40px rgba(255, 0, 255, 0.4);
+  animation: text-flicker 3s ease-in-out infinite;
+}
+
+@keyframes text-flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+  52% { opacity: 1; }
+  54% { opacity: 0.9; }
+  56% { opacity: 1; }
+}
+
+/* Hint Text */
+.hint {
+  margin-top: 2rem;
+  font-size: clamp(10px, 2vw, 14px);
+  letter-spacing: 0.2em;
+  color: rgba(0, 255, 255, 0.6);
+  text-transform: uppercase;
+  animation: hint-pulse 2s ease-in-out infinite;
+}
+
+@keyframes hint-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .title {
+    animation: none;
+  }
+  
+  .title > .glitch-triplet {
+    display: none;
+  }
+  
+  .title::after {
+    display: none;
+  }
+  
+  .subtitle,
+  .hint {
+    animation: none;
+  }
+  
+  .scanlines {
+    opacity: 0.3;
+  }
+}
+
+/* Mobile Adjustments */
+@media (max-width: 768px) {
+  .title {
+    letter-spacing: 0.05em;
+  }
+  
+  .subtitle {
+    letter-spacing: 0.3em;
+  }
+}

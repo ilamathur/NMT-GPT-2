@@ -1,0 +1,9 @@
+{
+  "name": "harish-y2k",
+  "version": "1.0.0",
+  "description": "Y2K Digital Cyberpunk landing page with particle effects",
+  "scripts": {
+    "serve": "npx serve .",
+    "start": "npx serve ."
+  }
+}
