@@ -1,36 +1,39 @@
-# NMT-GPT-2
-Generalizing Enhancements in Neural Machine Translation Related to Downstream Tasks
+# HARISH | Digital Cyberpunk Y2K
 
----
-
-## Flight Tracker MVP
-
-A simple flight tracking website built with React + Vite. Search for flights by number, origin, destination, or airline using mock data.
+A standalone HTML landing page featuring immersive Y2K Digital Cyberpunk aesthetics with full particle effects.
 
 ### Features
-- 🔍 Search flights by flight number (e.g., "AA123"), origin code, destination code, or airline name
-- 📋 View flight details including status, route, and departure/arrival times
-- 📱 Mobile-friendly responsive design
-- 🎨 Clean, modern UI with status indicators
+- ✨ Full-screen particle system with thousands of interactive particles
+- 🎮 Mouse/touch interaction - move to disrupt, click/tap for burst effects
+- 🖥️ CRT vignette and scanline overlays for authentic Y2K feel
+- 🌈 Chrome gradient text with glitch animation effects
+- 📱 Fully responsive design with mobile-friendly touch controls
+- ⚡ Performance-optimized with FPS-based particle scaling
+- ♿ Respects `prefers-reduced-motion` preference
 
 ### Run Instructions
 
+**Option 1: Open directly**
+Simply open `index.html` in your browser
+
+**Option 2: Local server**
 ```bash
-# Install dependencies
-npm install
+# Using Python 3
+python -m http.server 8000
 
-# Start development server
-npm run dev
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
+# Using Node.js serve
+npx serve .
 ```
 
+Then navigate to `http://localhost:8000`
+
+### Interaction
+- **Move mouse/touch** to attract and disturb particles
+- **Click/tap** to create colorful burst effects
+- Watch the neon trail follow your cursor
+- Enjoy the glitching "HARISH" title with chrome gradients
+
 ### Tech Stack
-- React 18
-- Vite
-- TypeScript
-- CSS (no frameworks)
+- Vanilla JavaScript (Canvas 2D)
+- Pure CSS animations
+- No frameworks or libraries

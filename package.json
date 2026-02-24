@@ -1,21 +1,9 @@
 {
-  "name": "flight-tracker",
+  "name": "harish-y2k",
   "version": "1.0.0",
-  "type": "module",
+  "description": "Y2K Digital Cyberpunk landing page with particle effects",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
-  },
-  "devDependencies": {
-    "@types/react": "^18.2.43",
-    "@types/react-dom": "^18.2.17",
-    "@vitejs/plugin-react": "^4.2.1",
-    "typescript": "^5.2.2",
-    "vite": "^5.0.8"
+    "serve": "npx serve .",
+    "start": "npx serve ."
   }
 }
