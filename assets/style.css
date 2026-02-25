@@ -9,8 +9,9 @@
 
 html, body {
   width: 100%;
-  height: 100%;
-  overflow: hidden;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: #0a0015;
   font-family: 'Courier New', monospace;
 }
@@ -69,7 +70,7 @@ html, body {
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 100%;
+  height: 100vh;
   perspective: 1000px;
 }
 
@@ -245,20 +246,20 @@ html, body {
   .title {
     animation: none;
   }
-  
+
   .title > .glitch-triplet {
     display: none;
   }
-  
+
   .title::after {
     display: none;
   }
-  
+
   .subtitle,
   .hint {
     animation: none;
   }
-  
+
   .scanlines {
     opacity: 0.3;
   }
@@ -269,8 +270,123 @@ html, body {
   .title {
     letter-spacing: 0.05em;
   }
-  
+
   .subtitle {
     letter-spacing: 0.3em;
+  }
+}
+
+/* Gallery Section */
+.gallery {
+  position: relative;
+  z-index: 10;
+  padding: 40px 20px 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Image Grid */
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 1200px;
+  margin-top: 20px;
+}
+
+/* Image Card */
+.image-card {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(0, 255, 255, 0.3);
+  transition: all 0.3s ease;
+  box-shadow: 0 0 10px rgba(0, 255, 255, 0.1);
+}
+
+.image-card:hover {
+  border-color: rgba(0, 255, 255, 0.8);
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.4),
+              0 0 40px rgba(255, 0, 255, 0.2);
+  transform: scale(1.02);
+}
+
+.image-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.image-card img.loaded {
+  opacity: 1;
+}
+
+/* Button Style */
+.btn {
+  margin-top: 30px;
+  padding: 12px 32px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #00ffff;
+  background: transparent;
+  border: 2px solid transparent;
+  border-image: linear-gradient(135deg, #00ffff, #ff00ff) 1;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  font-family: 'Courier New', monospace;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.2), transparent);
+  transition: left 0.5s ease;
+}
+
+.btn:hover::before {
+  left: 100%;
+}
+
+.btn:hover {
+  color: #ff00ff;
+  border-image: linear-gradient(135deg, #ff00ff, #00ffff) 1;
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.4),
+              0 0 40px rgba(255, 0, 255, 0.2);
+  text-shadow: 0 0 10px rgba(255, 0, 255, 0.6);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+/* Responsive Grid */
+@media (max-width: 600px) {
+  .image-grid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+  }
+
+  .gallery {
+    padding: 20px 16px 60px;
+  }
+
+  .btn {
+    padding: 10px 24px;
+    font-size: 12px;
   }
 }
